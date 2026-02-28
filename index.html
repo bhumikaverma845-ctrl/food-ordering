@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Stories - Order Food Online</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f8ff;
+}
+
+header {
+  background: green;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 30px;
+  align-items: center;
+}
+
+nav a {
+  color: white;
+  margin-left: 20px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.hero {
+  text-align: center;
+  padding: 80px 20px;
+  background: url('https://th.bing.com/th/id/OIP.sj2vgvKiEfZPPh2bfmZlYwHaFJ?w=245&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3') no-repeat center;
+  background-size: cover;
+  color: white;
+}
+
+.hero button {
+  padding: 10px 20px;
+  background: green;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+}
+
+.menu {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.categories button {
+  margin: 5px;
+  padding: 8px 15px;
+  border: none;
+  background: green;
+  color: white;
+  cursor: pointer;
+  border-radius: 20px;
+}
+
+.food-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.food-card {
+  background: white;
+  width: 250px;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 5px 10px black (0,0,0,0.1);
+  transition: 0.3s;
+}
+
+.food-card:hover {
+  transform: translateY(-5px);
+}
+
+.food-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.food-card button {
+  background: green;
+  border: none;
+  color: white;
+  padding: 8px 15px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.cart-section {
+  padding: 40px 20px;
+  background: white;
+  text-align: center;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px auto;
+  max-width: 500px;
+  background: white;
+  padding: 8px;
+  border-radius: 5px;
+}
+
+.cart-item button {
+  background: red;
+  border: none;
+  color: white;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+footer {
+  background: green;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+
+@media(max-width: 768px) {
+  .food-container {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍔 Food Stories</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#menu">Menu</a>
+    <a href="#cart">Cart (<span id="cart-count">0</span>)</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h2>Freshness you can taste</h2>
+  <p>Fresh • Fast • Tasty</p>
+  <a href="#menu"><button>Order Now</button></a>
+</section>
+
+<section class="menu" id="menu">
+  <h2>Our Menu</h2>
+
+  <div class="categories">
+    <button onclick="filterMenu('all')">All</button>
+    <button onclick="filterMenu('Pizza')">Pizza</button>
+    <button onclick="filterMenu('Burger')">Burger</button>
+    <button onclick="filterMenu('Pasta')">Pasta</button>
+    <button onclick="filterMenu('Fries')">Fries</button>
+    <button onclick="filterMenu('Drinks')">Drinks</button>
+    <button onclick="filterMenu('South Indian')">South Indian</button>
+    <button onclick="filterMenu('Chinese')">Chinese</button>
+    <button onclick="filterMenu('Indian')">Indian</button>
+    <button onclick="filterMenu('Snacks')">Snacks</button>
+    <button onclick="filterMenu('Shakes')">Shakes</button>
+  </div>
+
+  <div class="food-container" id="food-container"></div>
+</section>
+
+<section class="cart-section" id="cart">
+  <h2>Your Cart</h2>
+  <div id="cart-items"></div>
+  <h3>Total: ₹<span id="total">0</span></h3>
+  <button onclick="checkout()">Checkout</button>
+</section>
+
+<footer>
+  <p>© 2026 Food Stories. All rights reserved.</p>
+</footer>
+
+<script>
+const foods = [
+  { id: 1, name: "Cheese Pizza", category: "Pizza", price: 699, image: "https://upload.wikimedia.org/wikipedia/commons/9/91/Pizza-3007395.jpg" },
+  { id: 2, name: "Pepperoni Pizza", category: "Pizza", price: 799, image: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Supreme_pizza.jpg" },
+  { id: 3, name: "Cheese Burger", category: "Burger", price: 499, image: "https://th.bing.com/th/id/OIP.FfaxrtH_Klo4-VEOTiNO6QHaE8?w=204&h=150&c=6&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 4, name: "Chicken Burger", category: "Burger", price: 599, image: "https://th.bing.com/th/id/OIP.HqrDswCJxZmfTnoUQIGU3QHaJQ?w=202&h=253&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 5, name: "White Sauce Pasta", category: "Pasta", price: 499, image: "https://th.bing.com/th/id/OIP.w1p0E2zCu6PN2z1SUVhH1AHaJQ?w=202&h=253&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 6, name: "French Fries", category: "Fries", price: 249, image: "https://th.bing.com/th/id/OIP.mvp6hquytddcJjoxkd96ewHaE8?w=243&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 7, name: "Coca Cola", category: "Drinks", price: 99, image: "https://th.bing.com/th/id/OIP.vTgKkSg-OfavsyV138XHzAHaDs?w=308&h=174&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 8, name: "Orange Juice", category: "Drinks", price: 199, image: "https://th.bing.com/th/id/OIP.EL20NV4Nlnoh1e-RrTrUiwHaFj?w=236&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 9, name: "Masala Dosa", category: "South Indian", price: 499, image: "https://th.bing.com/th/id/OIP.Ign-U3znhvCqM0HuSsIT5gHaE8?w=278&h=185&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 10, name: "Plain Dosa", category: "South Indian", price: 399, image: "https://th.bing.com/th/id/OIP.iOpoWRku8szon8_L1D6NGgHaFO?w=265&h=186&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 11, name: "Veg Noodles", category: "Chinese", price: 349, image: "https://th.bing.com/th/id/OIP.pUOuSrojGePDztjY8HhzUAHaHa?w=207&h=207&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 12, name: "Spring Roll", category: "Chinese", price: 199, image: "https://th.bing.com/th/id/OIP.w7Q15q3R2iRluW-C8GKTOgHaEp?w=291&h=183&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 13, name: "Idli", category: "South Indian", price: 299, image: "https://th.bing.com/th/id/OIP.rOBKPjWAxgKWw2WuC0aH5QHaEH?w=307&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 14, name: "Paneer Tikka", category: "Indian", price: 499, image: "https://th.bing.com/th/id/OIP.MnrXjdptqYXHTkNWJ-aYWgHaHa?w=215&h=214&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 15, name: "Mushroom Duplex", category: "Indian", price: 399, image: "https://th.bing.com/th/id/OIP.Wh-XeZJ7gz7ey1Tm8stBXgHaEK?w=259&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 16, name: "Garlic Bread", category: "Snacks", price: 199, image: "https://th.bing.com/th/id/OIP.pwa25oZDquY0dmoA0RSS_wHaE8?w=202&h=135&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 17, name: "Cheesy Garlic Bread", category: "Snacks", price: 249, image: "https://th.bing.com/th/id/OIP.OiCQVxuohqiY8J9dkw84FQHaJQ?w=202&h=253&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 18, name: "Oreo Shake", category: "Shakes", price: 299, image: "https://th.bing.com/th/id/OIP.a5HCHFJcFhrZrDTOGlGjWgHaFj?w=202&h=152&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 19, name: "Vanilla Shake", category: "Shakes", price: 299, image: "https://th.bing.com/th/id/OIP.qGW7OqL2wBkm3oQL_rTadwHaHa?w=202&h=202&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 20, name: "Butterscotch Shake", category: "Shakes", price: 299, image: "https://th.bing.com/th/id/OIP.5ANbfyPcd1vrFQqFPpmmSAHaHa?w=202&h=202&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 21, name: "Blueberry Shake", category: "Shakes", price: 299, image: "https://th.bing.com/th/id/OIP.WrrciT5ZOfFvEVTAuhnddAHaHa?w=202&h=202&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 22, name: "Mango Shake", category: "Shakes", price: 299, image: "https://th.bing.com/th/id/OIP.DDSlOjT__pHaY8aTaQakEwHaFj?w=202&h=152&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" },
+  { id: 23, name: "Chocolate Shake", category: "Shakes", price: 299, image: "https://th.bing.com/th/id/OIP.YPHVHcREwYEkV4YyIcqX3AHaJl?w=202&h=262&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3" }
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const foodContainer = document.getElementById("food-container");
+const cartItems = document.getElementById("cart-items");
+const totalElement = document.getElementById("total");
+const cartCount = document.getElementById("cart-count");
+
+function displayFoods(items) {
+  foodContainer.innerHTML = "";
+  items.forEach(food => {
+    const card = document.createElement("div");
+    card.classList.add("food-card");
+    card.innerHTML = `
+      <img src="${food.image}">
+      <h3>${food.name}</h3>
+      <p>₹${food.price}</p>
+      <button onclick="addToCart(${food.id})">Add to Cart</button>
+    `;
+    foodContainer.appendChild(card);
+  });
+}
+
+function filterMenu(category) {
+  if (category === "all") {
+    displayFoods(foods);
+  } else {
+    displayFoods(foods.filter(f => f.category === category));
+  }
+}
+
+function addToCart(id) {
+  const item = foods.find(f => f.id === id);
+  cart.push(item);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCart();
+}
+
+function updateCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price;
+    cartItems.innerHTML += `
+      <div class="cart-item">
+        <span>${item.name} - ₹${item.price}</span>
+        <button onclick="removeItem(${index})">Remove</button>
+      </div>
+    `;
+  });
+
+  totalElement.textContent = total;
+  cartCount.textContent = cart.length;
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCart();
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    alert("Cart is empty!");
+  } else {
+    alert("Order placed successfully!");
+    cart = [];
+    localStorage.removeItem("cart");
+    updateCart();
+  }
+}
+
+displayFoods(foods);
+updateCart();
+</script>
+
+</body>
+</html>
